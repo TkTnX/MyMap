@@ -1,11 +1,15 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 "use client";
 
 import { useEffect, useRef } from "react";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 import * as maptilersdk from "@maptiler/sdk";
+import { mapOnClick, mapOnLoad } from "@/shared/helpers";
+import { useLocationStore } from "@/shared/stores";
 
 export const MyMap = () => {
   const mapContainer = useRef<HTMLDivElement>(null);
+  const { setLocation } = useLocationStore();
 
   useEffect(() => {
     if (!mapContainer.current) return;
@@ -14,90 +18,20 @@ export const MyMap = () => {
 
     const map = new maptilersdk.Map({
       container: mapContainer.current,
-      style: maptilersdk.MapStyle.DATAVIZ.DARK,
+      style: maptilersdk.MapStyle.DATAVIZ_V4.LIGHT,
       center: [13.39, 52.51],
       zoom: 2,
       language: "ru",
     });
 
     map.on("load", async () => {
-      const response = await fetch("/data/countries.geojson");
-      const data = await response.json();
-      map.addSource("selected-country", {
-        type: "geojson",
-        data: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      });
-
-      map.addLayer({
-        id: "selected-country-fill",
-        type: "fill",
-        source: "selected-country",
-        paint: {
-          "fill-color": "#facc15",
-          "fill-opacity": 0.4,
-        },
-      });
-
-      map.addLayer({
-        id: "selected-country-outline",
-        type: "line",
-        source: "selected-country",
-        paint: {
-          "line-color": "#eab308",
-          "line-width": 2,
-        },
-      });
-
+      const data = await mapOnLoad(map);
+      console.log(data);
       map.on("click", async (e) => {
-        const { lng, lat } = e.lngLat;
+        const res = await mapOnClick(data, map, e);
 
-        try {
-          const result = await maptilersdk.geocoding.reverse([lng, lat]);
-
-          const country = result.features.find((feature) =>
-            feature.place_type.includes("country"),
-          );
-
-          if (!country) {
-            console.log("Страна не найдена");
-            return;
-          }
-          console.log("GeoJSON properties:", data.features[0].properties);
-          const countryCode = country.properties.country_code.toUpperCase();
-          console.log("MapTiler country code:", countryCode);
-          const selectedFeature = data.features.find((feature: any) => {
-            const props = feature.properties;
-
-            const codes = [
-              props.ISO_A2,
-              props.ISO_A2_EH,
-              props["ISO3166-1-Alpha-2"],
-              props.iso_a2,
-              props.country_code,
-            ];
-
-            return codes.some(
-              (code) =>
-                typeof code === "string" && code.toUpperCase() === countryCode,
-            );
-          });
-
-          if (!selectedFeature) {
-            console.log("Границы не найдены!");
-            return;
-          }
-
-          map.getSource("selected-country").setData({
-            type: "FeatureCollection",
-            features: [selectedFeature],
-          });
-
-          console.log(country.text_ru);
-        } catch (error) {
-          console.error("Reverse geocoding failed: ", error);
+        if (res) {
+          setLocation(res);
         }
       });
     });
