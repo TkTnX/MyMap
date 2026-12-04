@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/shared/lib/utils";
-import { Header, Navbar } from "@/widgets";
+import { CountrySidebar, Header, Navbar } from "@/widgets";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -36,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Header />
             {children}
           </div>
+          <CountrySidebar />
         </div>
       </body>
     </html>

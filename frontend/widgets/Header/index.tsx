@@ -1,4 +1,5 @@
 "use client";
+import { COUNTRIES } from "@/shared/constants";
 import { useLocationStore } from "@/shared/stores";
 import { Search } from "lucide-react";
 
@@ -7,19 +8,26 @@ export const Header = () => {
   const country = location?.features.find((feature) =>
     feature.place_type.includes("country"),
   );
-  const continent = location?.features;
-  console.log(location?.features);
+  const continent = location?.features.find((item) =>
+    item.place_type.includes("continental_marine"),
+  );
+  const countriesCount = COUNTRIES.find((country) =>
+    country.continent.includes(continent?.text_ru || ""),
+  )?.countriesCount;
   return (
     <header className="absolute top-0 z-10 left-0 right-0  py-5 px-20">
-      <div className="relative z-20 flex items-center justify-between  ">
+      <div className="relative flex-col xl:flex-row z-20 flex items-center justify-between  ">
         <div>
           <h1 className="text-4xl font-semibold">
             {country ? `Вы выбрали ${country?.text_ru}` : "Выберите страну"}
           </h1>
-          <p className="text-gray">
-            Вы посетили <span className="text-text font-bold">5</span> стран в
-            Евразии из <span className="text-text font-bold">94</span>
-          </p>
+          {continent && (
+            <p className="text-gray">
+              Вы посетили <span className="text-text font-bold">0</span> стран в{" "}
+              {continent?.text_ru} из{" "}
+              <span className="text-text font-bold">{countriesCount}</span>
+            </p>
+          )}
         </div>
 
         <form className="flex items-center gap-4">
